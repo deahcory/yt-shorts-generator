@@ -1,0 +1,35 @@
+# Binaries & Bundled executables
+bin/
+*.exe
+*.dll
+
+# Build & Packaging outputs
+dist/
+build/
+installer_output/
+*.zip
+
+# Application runtime data
+outputs/
+uploads/
+settings.json
+*.log
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp

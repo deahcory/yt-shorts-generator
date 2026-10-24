@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Shorts Studio Pro — Multi-Profile Shorts Engine</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">▶</div>
+        <div>
+          <span class="brand-title">Shorts Studio Pro</span>
+          <span class="brand-badge">Adaptive Engine</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button id="btnSettingsModal" class="btn-secondary">
+          ⚙️ AI Settings
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Headline -->
+    <section class="hero">
+      <h1>Turn Long YouTube Videos Into Tailored Shorts</h1>
+      <p>Select your channel profile or describe your audience to auto-generate 9:16 Shorts with niche-appropriate copy, hook graphics, and view-maximizing YouTube SEO metadata.</p>
+    </section>
+
+    <!-- Studio Card: Input & Generator Setup -->
+    <section class="studio-card">
+      <div class="tabs-nav">
+        <button id="tabUrl" class="tab-btn active">🔗 YouTube URL</button>
+        <button id="tabUpload" class="tab-btn">📁 Upload Video File</button>
+      </div>
+
+      <!-- Tab 1: YouTube URL Input -->
+      <div id="panelUrl">
+        <div class="input-group">
+          <input type="text" id="ytUrlInput" class="text-input" placeholder="Paste YouTube link (e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...)" />
+          <button id="btnInspectVideo" class="btn-inspect">
+            🔍 Inspect Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Upload Video File -->
+      <div id="panelUpload" style="display: none;">
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">📤</div>
+          <h3>Drag & Drop video file here, or click to browse</h3>
+          <p style="color: var(--text-muted); font-size: 13px; margin-top: 6px;">Supports MP4, MOV, MKV up to 1080p</p>
+          <input type="file" id="fileInput" accept="video/mp4,video/quicktime,video/x-matroska" style="display: none;" />
+        </div>
+      </div>
+
+      <!-- Video Preview Card (Populated after inspection or upload) -->
+      <div id="videoPreviewCard" class="video-preview-card" style="display: none;">
+        <img id="previewThumb" class="preview-thumb" src="" alt="Thumbnail" />
+        <div class="preview-details">
+          <h3 id="previewTitle" class="preview-title">Video Title</h3>
+          <div class="preview-meta">
+            <span class="meta-item">👤 <span id="previewUploader">Channel</span></span>
+            <span class="meta-item">⏱️ <span id="previewDuration">00:00</span></span>
+            <span id="previewExtra" class="meta-item">👁️ <span id="previewViews">-</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Channel Profile Selection -->
+      <div class="profile-card" style="margin-bottom: 24px; background: #0c1017; border: 1px solid #222938; border-radius: var(--radius-md); padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <label class="control-label" style="margin-bottom: 0;">
+            🎯 Channel Profile & Copy Strategy
+          </label>
+          <span id="profileMatchedTag" style="display:none; font-size: 11px; background: rgba(0, 210, 255, 0.15); color: var(--accent-blue); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(0, 210, 255, 0.3);">Auto-matched</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px;">
+          <div>
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px;">Select Profile</label>
+            <select id="profileSelect" class="select-dropdown">
+              <option value="sleep_relaxation">🌙 Sleep & Relaxation</option>
+              <option value="education_howto">🎓 Education & How-To</option>
+              <option value="finance_business">💼 Finance & Business</option>
+              <option value="comedy_entertainment">🎭 Comedy & Entertainment</option>
+              <option value="high_energy_viral" selected>⚡ High-Energy Viral</option>
+              <option value="news_commentary">📰 News & Commentary</option>
+              <option value="custom">🛠️ Custom Channel Profile</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px;">Or Describe Your Channel / Niche</label>
+            <input type="text" id="channelDescInput" class="text-input" placeholder="e.g. Bedtime stories to help listeners fall asleep peacefully..." style="padding: 10px 14px; font-size: 13px;" />
+          </div>
+        </div>
+
+        <!-- Profile Details Preview -->
+        <div id="profileDetailsBox" style="background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 12px; border-left: 3px solid var(--accent-blue);">
+          <div style="display: flex; gap: 8px; margin-bottom: 4px;">
+            <strong style="color: var(--text-main);">Short Goal:</strong>
+            <span id="profileGoalText" style="color: var(--text-muted);">Maximize view count and rapid social spread through intense curiosity gaps</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <strong style="color: var(--text-main);">Tone & Hook Rules:</strong>
+            <span id="profileToneText" style="color: var(--text-muted);">Intense, urgent, exciting. Pattern interrupt in first 1.5 seconds.</span>
+          </div>
+          <div id="profileExtraBox" style="display: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.06);">
+            <div style="display: flex; gap: 8px; margin-bottom: 4px;">
+              <strong style="color: var(--text-main);">Banned Patterns:</strong>
+              <span id="profileBannedText" style="color: #ff6b81;">None</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <strong style="color: var(--text-main);">Seed Tags:</strong>
+              <span id="profileTagsText" style="color: var(--accent-yellow);">#shorts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Section: Text Overlay & Typography Settings Panel -->
+      <div class="overlay-panel">
+        <div class="overlay-header">
+          <label class="control-label" style="margin-bottom: 0;">
+            🎛️ Text Overlay & Typography Settings
+          </label>
+          <span class="safe-zone-badge">
+            🛡️ Safe Zones Enforced (Bottom 22% & Rail Protected)
+          </span>
+        </div>
+
+        <!-- Presets and Position Row -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px;">Overlay Style Preset</label>
+            <select id="overlayStyleSelect" class="select-dropdown">
+              <option value="clean" selected>✨ Clean (No Box, Bold Text & Soft Shadow)</option>
+              <option value="banner">📦 Banner (Boxed Card Container)</option>
+              <option value="minimal">🔍 Minimal (Hook Only, Small Font, No Pill)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px;">Hook Text Position</label>
+            <select id="hookPositionSelect" class="select-dropdown">
+              <option value="upper_third" selected>📍 Upper-third (Default - Clears Focal Center)</option>
+              <option value="top">⬆️ Top (Header Safe Zone)</option>
+              <option value="center">🎯 Center (Middle Frame)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Toggles Row -->
+        <div class="toggles-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="showEyebrowToggle" class="toggle-checkbox" checked />
+            <span>Show Eyebrow Label (e.g. <em>BEDTIME AUDIO • PART 1</em>)</span>
+          </label>
+          <label class="toggle-label" id="lowerThirdToggleWrapper">
+            <input type="checkbox" id="showLowerThirdToggle" class="toggle-checkbox" checked />
+            <span>Show Lower-Third Subtitle Pill (Safe above bottom 22%)</span>
+          </label>
+        </div>
+
+        <!-- Sliders Row -->
+        <div class="sliders-row">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <span style="color: var(--text-muted);">Font Size Scale</span>
+              <strong id="fontSizeScaleLabel" style="color: #fff;">100%</strong>
+            </div>
+            <input type="range" id="fontSizeSlider" class="range-slider" min="80" max="120" value="100" />
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <span style="color: var(--text-muted);">Outline & Shadow Strength</span>
+              <strong id="outlineStrengthLabel" style="color: #fff;">3 (Medium)</strong>
+            </div>
+            <input type="range" id="outlineStrengthSlider" class="range-slider" min="1" max="5" value="3" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Shorts Generation Settings -->
+      <div class="settings-grid">
+        <!-- Number of Shorts Dropdown (Unchanged) -->
+        <div class="control-card">
+          <label class="control-label" for="numShortsSelect">
+            🔢 Number of Shorts
+          </label>
+          <select id="numShortsSelect" class="select-dropdown">
+            <option value="1">1 Short (Best Highlight)</option>
+            <option value="2">2 Shorts</option>
+            <option value="3" selected>3 Shorts (Recommended)</option>
+            <option value="4">4 Shorts</option>
+            <option value="5">5 Shorts</option>
+            <option value="6">6 Shorts</option>
+            <option value="8">8 Shorts</option>
+            <option value="10">10 Shorts</option>
+          </select>
+        </div>
+
+        <!-- Visual Theme Dropdown -->
+        <div class="control-card">
+          <label class="control-label" for="themeSelect">
+            🎨 Graphic Style Theme
+          </label>
+          <select id="themeSelect" class="select-dropdown">
+            <option value="auto" selected>✨ Profile Recommended (Auto)</option>
+            <option value="neon_yellow">⚡ Neon Yellow (High Visibility)</option>
+            <option value="electric_blue">💎 Calm Electric Blue (Professional / Soothing)</option>
+            <option value="fire_red">🔥 Fire Red (Dynamic Accent)</option>
+          </select>
+        </div>
+
+        <!-- 9:16 Orientation & Framing Layout (Unchanged) -->
+        <div class="control-card">
+          <label class="control-label" for="layoutSelect">
+            📱 9:16 Orientation & Framing
+          </label>
+          <select id="layoutSelect" class="select-dropdown">
+            <option value="blurred_mirror" selected>Blur-Expanded Mirror (Safe & Full Frame)</option>
+            <option value="smart_crop">Direct 9:16 Center Action Crop</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <button id="btnGenerate" class="btn-generate">
+        <span>⚡ Generate Tailored YouTube Shorts</span>
+      </button>
+
+      <!-- Progress Tracking Box -->
+      <div id="progressCard" class="progress-card" style="display: none;">
+        <div class="progress-header">
+          <span id="progressStepTitle">Processing Video...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="progressStatus" class="progress-status">Initializing processing pipeline...</div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" style="display: none;">
+      <div class="results-header">
+        <h2 class="results-title">
+          <span>🎬 Generated YouTube Shorts</span>
+          <span id="resultsCountBadge" class="brand-badge">0 Shorts</span>
+        </h2>
+      </div>
+
+      <div id="shortsContainer" class="shorts-grid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal (Gemini API Key) -->
+  <div id="settingsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+      <h3 style="margin-bottom: 8px;">⚙️ AI Brain Settings</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
+        Shorts Studio Pro uses built-in channel profiles out-of-the-box. You can also provide a Google Gemini API Key for deep LLM video analysis.
+      </p>
+      
+      <label class="control-label" for="geminiApiKeyInput">Gemini API Key (Optional)</label>
+      <input type="password" id="geminiApiKeyInput" class="text-input" placeholder="AIzaSy..." style="width: 100%; margin-bottom: 20px;" />
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="btnCloseModal" class="btn-secondary">Close</button>
+        <button id="btnSaveApiKey" class="btn-inspect">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
